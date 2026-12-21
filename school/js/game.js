@@ -76,7 +76,7 @@ const ACT = {
   study:   { em: "📖", n: "전공 이론 수업", fx: "전공기초↑ (위산기·기능사 필기)", kind: "study", g: { k: 9, base: 1, mt: -5, hp: -2 } },
   lab:     { em: "🧪", n: "실험 실습", fx: "전공실무·안전↑ (면접·현장)", kind: "lab", g: { pr: 9, safe: 5, mt: -4, hp: -3 } },
   cert:    { em: "📜", n: "기능사 시험 준비", fx: "위험물기능사 준비↑ (위험물 공부에도 도움)", kind: "study", g: { func: 12, haz: 3, k: 2, mt: -5 } },
-  counsel: { em: "🗣️", n: "담임쌤과 상담", fx: "의지·성실·기초↑ 멘탈↑", kind: "care", g: { will: 7, dil: 7, base: 5, mt: 5 } },
+  counsel: { em: "🗣️", n: "담임쌤과 상담", fx: "멘탈 회복·의지 소폭↑ (학년 내 반복 시 효과↓)", kind: "care", g: { will: 2, mt: 7 } },
   club:    { em: "⚽", n: "동아리·운동", fx: "체력·멘탈·사교성↑", kind: "care", g: { hp: 10, mt: 8, soc: 3, will: 2 } },
   friends: { em: "🧑‍🤝‍🧑", n: "학교생활 적응", fx: "사교성·멘탈↑, 결석 유혹도", kind: "care", g: { soc: 8, mt: 7, dil: 2 } },
   rest:    { em: "🛌", n: "쉬엄쉬엄", fx: "멘탈·체력 회복, 성실↓", kind: "rest", g: { mt: 15, hp: 8, dil: -3, will: -2 } },
@@ -284,7 +284,7 @@ function renderGame(curMonth = null) {
   $("#cal").classList.remove("hidden"); $("#cal").textContent = `📅 ${st.year}학년 ${Q.n} (${Q.m.join("·")}월)`;
   const auto = st.track === "doje" && st.year === 2 ? `<div class="auto">🔥 도제반 방과후: 위험물산업기사 수업이 매달 자동으로 진행돼요. 2학년 말에 시험, 떨어지면 3학년 1학기에 한 번 더! 최종적으로 도제반의 절반 정도가 따요.</div>`
     : st.track === "doje" && st.year === 3 ? `<div class="auto">🏭 월·화는 <b>${esc(st.company)}</b> OJT 출근! 아래는 <b>수·목·금</b>에 집중할 일이에요.</div>` : "";
-  const cabNote = st.year === 3 && st.q % 4 < 2 ? `<div class="auto" style="background:#fff6d6;border-color:#e7c75a">🔬 이번 학기 말에 <b>화학분석기능사</b> 시험! ${st.track === "doje" ? "" : "일반반은 절반 정도가 합격해요. '화분기 준비'를 하면 합격률이 올라가요."}${st.track === "doje" && !st.certs.includes("위험물산업기사") ? "<br>🔥 같은 시기에 <b>위험물산업기사 재도전</b>!" : ""}</div>`
+  const cabNote = st.year === 3 && st.q % 4 < 2 ? `<div class="auto" style="background:#fff6d6;border-color:#e7c75a">🔬 이번 학기 말에 <b>화학분석기능사</b> 시험! ${st.track === "doje" ? "" : "성실도와 출결이 좋으면 합격 확률이 올라가요. '화분기 준비'를 하면 합격률이 올라가요."}${st.track === "doje" && !st.certs.includes("위험물산업기사") ? "<br>🔥 같은 시기에 <b>위험물산업기사 재도전</b>!" : ""}</div>`
     : st.year === 3 && st.track === "doje" ? `<div class="auto" style="background:#fff6d6;border-color:#e7c75a">🏭 졸업 전에 <b>일학습병행자격(화학물질분석 L3)</b> 외부평가! '일학습병행 자격증 준비'를 하면 합격률이 올라가요.</div>` : "";
   const prep = [
     st.func && !st.certs.includes("위험물기능사") ? ["func", "위험물기능사 준비"] : null,
@@ -333,11 +333,12 @@ function renderGame(curMonth = null) {
 function hintLine() {
   if (busy) return "달마다 출결과 이벤트가 벌어져요.";
   if (has("maladjust") && st.q < 4) return `💡 학교 부적응: 1학년 말 진급 심의에서 유급 위험도(지금 ${Math.round(st.risk)}%)만큼 유급될 수 있어요. 상담·지도로는 모두 합쳐 최대 10%p까지만 줄일 수 있고(지금 -${Math.round(st.riskDown || 0)}%p), 결석·생활교육위원회는 계속 늘려요.`;
-  if (st.base < 35) return "💡 기초가 너무 약하면 수업을 들어도 절반은 못 알아들어요. 담임쌤과 상담하며 차근차근 기초를 끌어올려요.";
-  if (st.dil < 35) return "💡 성실이 낮으면 지각·결석이 잦고, 결석한 달은 활동이 날아가요. 담임쌤과 상담해 보세요!";
+  if (st.base < 35) return "💡 기초가 너무 약하면 수업을 들어도 절반은 못 알아들어요. 국영수 공부로 기초를 끌어올려요.";
+  if (st.dil < 35) return "💡 성실이 낮으면 지각·결석이 잦고, 결석한 달은 활동이 날아가요. 학교생활 적응 활동으로 성실도를 높여 보세요!";
   if (st.will < 30) return "💡 의지가 낮으면 시킨 일도 대충 해요. 상담이나 동아리로 마음을 움직여 보세요.";
   if (st.mt < 25) return "💡 멘탈이 바닥이에요. 이대로면 학교에 안 나올 수도 있어요.";
   if (st.hp < 20) return "💡 체력이 너무 낮아요. 아파서 결석할 수 있어요.";
+  if (st.year === 1) return "💡 꾸준한 성실도와 좋은 출결은 도제반 선발과 화학분석기능사 시험에 유리해요. 도제반은 내신과 전공 이론·실습도 중요해요.";
   if (st.year === 3 && st.track === "doje") return "💡 삼성 입사 조건: 3년 개근 + 내신 상위 20% + GSAT 준비 60 이상";
   return "💡 💖 하고 싶은 걸 하면 효과 1.3배에 기분도 좋아져요. 😤 싫은 걸 억지로 하면 효과가 반토막 나고 스트레스를 받아요.";
 }
@@ -384,10 +385,13 @@ function computeWants() {
 }
 async function runQuarter(a) {
   if (busy) return; busy = true;
+  if (st.q % 4 === 0) st.counselCount = 0;
+  if (a === "counsel") st.counselCount = (st.counselCount || 0) + 1;
   const Q = QS[st.q % 4], sum = {}, lines = [];
   const add = (d) => { for (const [k, v] of Object.entries(apply(d))) sum[k] = (sum[k] || 0) + v; };
   let evs = 0;
   const mood = a === st.want ? "want" : a === st.hate ? "hate" : "";
+  if (a === "counsel" && st.counselCount > 1) lines.push("이번 학년 반복 상담으로 능력치 상승 효과가 " + Math.round(counselFactor() * 100) + "%로 줄었어요.");
   addLog(`${ACT[a].em} <b>이번 분기 집중: ${ACT[a].n}</b>${mood === "want" ? " 💖 하고 싶던 거라 신났다!" : mood === "hate" ? " 😤 억지로 했다…" : ""}`, mood === "hate" ? "bad" : "");
   for (let i = 0; i < 3; i++) {
     const m = Q.m[i]; renderGame(m); await sleep(380);
@@ -406,11 +410,14 @@ async function runQuarter(a) {
   if (st.mt < 25) add({ dil: -3 });
   st.said = sayFor(a);
   addLog((lines.length ? lines.join("<br>") + "<br>" : "") + `분기 결과 ${fmtD(sum) || "변화 없음"}`, lines.some((l) => l.includes("결석")) ? "bad" : "good");
+  st.dilSum = (st.dilSum || 0) + st.dil;
+  st.dilTerms = (st.dilTerms || 0) + 1;
   st.q++; st.year = Math.min(3, Math.floor(st.q / 4) + 1);
   busy = false; save();
   await specials(st.q - 1);
   if (!st.ending) { save(); renderGame(); }
 }
+function counselFactor() { return [1, .4, .2, .1][(st.counselCount || 1) - 1] ?? .1; }
 function monthTick(a, m, add, mood = "") {
   const A = ACT[a], y = Math.floor(st.q / 4), vac = VAC.includes(m);
   let mult = .7, note = "";
@@ -423,6 +430,7 @@ function monthTick(a, m, add, mood = "") {
       const days = has("maladjust") ? ri(3, 10) : st.dil < 15 ? ri(4, 14) : ri(1, st.dil < 30 ? 8 : 4);
       if (has("maladjust")) st.risk = cl(st.risk + days * .25, 5, 95);
       st.absY[y] += days; st.semAbs += days;
+      if (st.hp < 15) st.sickDays = (st.sickDays || 0) + days;
       const why = st.hp < 15 ? "몸살로" : st.mt < 20 ? "방에서 안 나와서" : has("gamer") ? "밤새 게임하고" : pick(["학교를 째고", "친구들이랑 놀러 가서", "'컨디션이 안 좋다'며"]);
       note = `🚫 ${why} <b>${days}일 결석</b>`;
       mult = A.kind === "care" ? .4 : A.kind === "rest" ? .7 : days >= 5 ? 0 : .3;
@@ -441,6 +449,7 @@ function monthTick(a, m, add, mood = "") {
     for (const [k, v] of Object.entries(A.g)) {
       if (v > 0) {
         let f = A.kind === "care" || A.kind === "rest" ? 1 : eff;
+        if (a === "counsel") f *= counselFactor();
         if (A.kind === "study" && ["k", "aca", "haz", "gsat", "func", "ilk"].includes(k)) f *= studyF;
         if (k === "gsat") f *= .6 + st.aca / 125;
         if (A.kind === "lab" && (k === "pr" || k === "cab")) f *= labF;
@@ -654,6 +663,14 @@ async function funcExamStep() {
   await okModal(`<h3>📜 위험물기능사 결과</h3><div class="big">${pass ? "🎉" : "😭"}</div><p style="text-align:center;font-family:var(--pix);font-size:22px">${pass ? "합격!" : "불합격"}</p>
     <p style="text-align:center;color:var(--muted)">이번 합격 확률 ${p}% · 준비도 ${Math.round(st.func)}<br>${pass ? "고등학생이 위험물기능사라니!" : "합격률이 낮은 시험이에요. 준비를 더 쌓으면 확률이 올라가요."}</p>`);
 }
+// 이전 저장 파일은 기록이 생기기 전까지 현재 성실도를 사용한다.
+function consistency() {
+  const mean = st.dilTerms ? st.dilSum / st.dilTerms : st.dil;
+  const terms = Math.max(1, st.q);
+  const missed = Math.max(0, totalAbs() - (st.sickDays || 0));
+  const attendance = Math.max(0, 1 - (missed + totalLate() / 3) / terms);
+  return Math.min(1, Math.max(0, (mean - 50) / 30)) * attendance;
+}
 async function trackStep() {
   // 내 성향에 따라 도제반이 끌리는지/싫은지
   let d = ri(-10, 10) + (st.will - 50) * .3 + (st.pr - st.aca) * .3;
@@ -668,7 +685,7 @@ async function trackStep() {
     <p>산학일체형 도제반은 방과후에 <b>위험물산업기사</b>를 준비하고, 기업 견학과 면접을 거쳐 <b>협약 기업과 계약</b>해요. 3학년이 되면 월·화는 회사에서 OJT로 일을 배워요.</p>
     <div class="quote">“${esc(st.said)}”</div>
     ${why.length ? `<p style="font-size:13px;color:var(--muted);margin-top:10px">내 성향: ${why.map(esc).join(" · ")}</p>` : ""}
-    <p style="color:var(--muted);font-size:14px">선발은 출결, 내신, 의지를 함께 봐요.</p>
+    <p>도제반 합격선은 55점이에요. 내신 50점, 전공·실습 20점, 성실·의지 20점, 면접 10점에서 출결 감점을 빼요. 전공기초는 10, 전공실무는 8을 넘긴 만큼 각각 최대 10점을 받아요. 분기마다 성실하게 생활하고 출결을 잘 관리하면 최대 4점을 더 받아요.</p>
     <div class="choices"><button class="choice" data-v="doje">🏭 도제반에 지원한다 ${badge("doje")}<small>바쁘지만 취업·진학 선택지가 넓어져요</small></button>
     <button class="choice" data-v="gen">🏫 일반반으로 간다 ${badge("gen")}<small>3학년 때 현장실습 또는 수시 진학</small></button></div>`, (m, done) => $$(".choice", m).forEach((b) => b.onclick = () => done(b.dataset.v)));
   if (choice === "gen") {
@@ -684,11 +701,32 @@ async function trackStep() {
     if (R() > .45) { st.track = "gen"; apply({ mt: -5 }); addLog("🙅 결국 마음을 못 다잡고 일반반으로 갔다.", "bad"); await okModal(`<h3>🙅 결국 포기</h3><p>지원서를 쓰다 말았다. 일반반으로 진급한다.</p>`); return; }
     apply({ mt: -6 });
   }
-  const score = (100 - (avgTop() ?? 50)) * .4 + st.dil * .3 + st.will * .3 - totalAbs() * 1.0 - totalLate() * .3 + (st.soc - 50) * .1 + (mood === "want" ? 6 : 0);
-  const ok = score >= 38;
+  const answers = [
+    ["실습 중 실수를 줄인 경험을 말씀드릴게요.", "전공실무·안전", (st.pr + st.safe) / 80],
+    ["수업에서 배운 원리를 현장에 적용하고 싶어요.", "전공기초·국영수", (st.k + st.aca) / 75],
+    ["팀원과 역할을 나눠 과제를 마친 경험이 있어요.", "사교성·성실", (st.soc + st.dil) / 165]
+  ];
+  const answer = await ask(`<h3>🏭 도제반 선발 면접</h3><p>“회사와 학교를 오가며 배울 때, 본인의 어떤 강점이 도움이 될까요?”</p>
+    <p class="hint">답변과 관련된 능력치가 높을수록 좋은 평가를 받아요.</p>
+    <div class="choices">${answers.map(([label, skill], i) => `<button class="choice" data-answer="${i}">${label}<small>${skill}</small></button>`).join("")}</div>`,
+    (m, done) => $$("[data-answer]", m).forEach(b => b.onclick = () => done(Number(b.dataset.answer))));
+  const abs = totalAbs() - (st.sickDays || 0);
+  const parts = [
+    ["내신", (100 - (avgTop() ?? 50)) * .5],
+    ["전공기초", Math.min(10, Math.max(0, st.k - 10))],
+    ["전공실무", Math.min(10, Math.max(0, st.pr - 8))],
+    ["성실·의지", (st.dil + st.will) / 10],
+    ["꾸준한 학교생활 가산점", 4 * consistency()],
+    ["면접 · " + answers[answer][1], Math.min(10, answers[answer][2] * 10)],
+    [`몸살 제외 결석 ${abs}일 · 지각 ${totalLate()}회`, -abs * 1.5 - totalLate() * .5]
+  ].map(([label, value]) => [label, Math.round(value * 10) / 10]);
+  const score = Math.round(parts.reduce((sum, [, v]) => sum + v, 0) * 10) / 10;
+  const ok = score >= 55;
   if (ok) { st.track = "doje"; apply({ will: 5 }); addLog("🏭 <b>도제반 선발!</b> 방과후 위험물산업기사 수업이 시작된다.", "good"); }
   else { st.track = "gen"; apply({ mt: -6 }); addLog("😢 도제반 선발에서 떨어져 일반반으로 갔다.", "bad"); }
-  await okModal(`<h3>${ok ? "🎉 도제반 선발!" : "😢 도제반 불합격"}</h3><p>${ok ? "축하해요! 이제 방과후마다 위험물산업기사 수업을 들어요." : "출결이나 내신, 의지가 조금 부족했어요. 일반반에서도 길은 있어요!"}</p><p style="font-size:14px;color:var(--muted)">선발 점수 ${Math.round(score)} / 기준 38</p>`);
+  await okModal(`<h3>${ok ? "🎉 도제반 선발!" : "😢 도제반 불합격"}</h3><p>선발 점수 <b>${score}점</b> · 합격선 55점</p>
+    ${parts.map(([label, v]) => `<div class="kv"><span>${label}</span><b>${v}점</b></div>`).join("")}
+    <p>${ok ? "방과후 위험물산업기사 수업이 시작돼요." : "일반반에서도 현장실습과 수시 진학을 준비할 수 있어요."}</p>`);
 }
 async function visitStep() {
   if (st.track !== "doje") return;
@@ -717,7 +755,9 @@ async function interviewStep() {
 }
 async function cabExamStep() {
   const doje = st.track === "doje";
-  const p = doje ? .9 : Math.min(.8, .5 + (st.cab || 0) * .006);
+  const baseChance = doje ? 90 : Math.min(80, 50 + (st.cab || 0) * .6);
+  const bonus = Math.round(consistency() * (doje ? 7 : 12));
+  const p = (baseChance + bonus) / 100;
   const pass = R() < p;
   if (pass) { st.certs.push("화학분석기능사"); apply({ will: 5, mt: 6 }); } else apply({ mt: -6 });
   addLog(pass ? "🔬 <b>화학분석기능사 합격!</b>" : "🔬 화학분석기능사 불합격…", pass ? "good" : "bad");
@@ -729,7 +769,7 @@ async function cabExamStep() {
     hazHtml = `<hr style="border:none;border-top:1px dashed var(--line);margin:16px 0"><p style="text-align:center;font-family:var(--pix);font-size:18px">🔥 위험물산업기사 재도전: ${hp ? "합격!" : "불합격"}</p>`;
   }
   await okModal(`<h3>🔬 3학년 1학기 자격증 결과</h3><div class="big">${pass ? "🎉" : "😭"}</div><p style="text-align:center;font-family:var(--pix);font-size:22px">화학분석기능사 ${pass ? "합격!" : "불합격"}</p>
-    ${doje ? "" : `<p style="text-align:center;color:var(--muted)">이번 합격률 ${Math.round(p * 100)}% (화분기 준비 ${Math.round(st.cab || 0)})</p>`}${hazHtml}`);
+    <p style="text-align:center">게임 내 합격 확률 ${Math.round(p * 100)}% · 꾸준한 학교생활 보너스 +${bonus}%p 포함</p>${hazHtml}`);
 }
 async function gradStep() {
   if (st.etc >= 50) st.certs.push("컴퓨터활용능력 등");
@@ -754,6 +794,18 @@ async function gradStep() {
   }
   // 여학생: 중간 이상(내신 상위 50% 이내)이면 품질·분석 직무 채용 수요로 대기업·중견기업 취업 가능성이 높다
   if (e !== "E1" && st.sex === "f" && at <= 50 && R() < .6) { e = at <= 25 && totalAbs() <= 5 ? "E1" : "E9"; st.fRoute = true; }
+  if (at != null && at <= 10) {
+    st.admission = pick(["국립공주대학교", "한국기술교육대학교(한기대)"]);
+    const job = ["E1", "E2", "E3", "E5", "E9"].includes(e);
+    const enroll = !job || await ask(`<h3>🎓 ${st.admission} 합격!</h3>
+      <p>내신 평균 상위 ${at}%로 4년제 대학에 합격했어요. 졸업 후 어느 길을 택할까요?</p>
+      <div class="choices"><button class="choice" id="enroll">${st.admission} 진학</button>
+      <button class="choice" id="work">${ENDINGS[e].n}</button></div>`, (m, done) => {
+        $("#enroll", m).onclick = () => done(true);
+        $("#work", m).onclick = () => done(false);
+      });
+    if (enroll) { e = "E4"; st.fRoute = false; }
+  }
   finish(e);
 }
 function finish(e) {
@@ -762,7 +814,7 @@ function finish(e) {
   const score = EN.pts + Math.round((st.aca + st.k + st.pr + st.safe) / 4) + st.certs.length * 40 + st.awards.length * 30;
   dex.endings[e] = (dex.endings[e] || 0) + 1; dex.runs++; const best = score > dex.best; if (best) dex.best = score; saveDex();
   LS.set("kiugi_run_v2", null); renderGame();
-  const chk = st.track === "doje" && !["E1", "E8", "E9"].includes(e) ? `<p style="margin-top:14px"><b>🏢 삼성 입사 조건 체크</b></p><ul class="check">
+  const chk = st.track === "doje" && !["E1", "E4", "E8", "E9"].includes(e) ? `<p style="margin-top:14px"><b>🏢 삼성 입사 조건 체크</b></p><ul class="check">
       <li>${perfect ? "✅" : "❌"} 3년 개근 (결석 ${totalAbs()}일, 지각 ${totalLate()}회)</li><li>${at <= 20 ? "✅" : "❌"} 내신 상위 20% (평균 상위 ${at}%)</li>
       <li>${st.gsat >= 60 ? "✅" : "❌"} GSAT 준비 60 이상 (${Math.round(st.gsat)})</li></ul>` : "";
   const uni = pick(["공주대학교", "한국기술교육대학교", "순천향대학교", "한국폴리텍대학"]);
@@ -770,7 +822,9 @@ function finish(e) {
     : st.fRoute ? `<p>📩 ${e === "E1" ? "대기업" : "중견기업"}에서 먼저 스카우트 제의가 들어왔다! 품질·분석 직무로 입사한다.</p>`
     : e === "E1" ? "<p>🏢 3년 개근, 내신 상위 20%, GSAT 통과! <b>삼성</b>에 입사했다.</p>" : "";
   openModal(`${face(st, 140)}<p style="text-align:center;color:var(--muted);margin:4px 0">${esc(st.name)} · ${st.traits.map((t) => TRAITS[t].em).join("")} · ${st.track === "doje" ? "도제반" : st.q >= 4 ? "일반반" : "1학년"}</p>
-    <div class="big">${EN.em}</div><h3 style="text-align:center;font-size:26px">ENDING · ${EN.n}</h3><p style="text-align:center">${EN.d}</p>${extra}
+    <div class="big">${EN.em}</div><h3 style="text-align:center;font-size:26px">ENDING · ${EN.n}</h3>
+    ${st.admission ? `<p class="quote" style="text-align:center">🎓 내신 평균 상위 ${at}% · 4년제 대학<br><b>${esc(st.admission)} 합격!</b></p>` : ""}
+    <p style="text-align:center">${EN.d}</p>${extra}
     <table class="rc"><tr><th>내신 평균</th><td>${at != null ? "상위 " + at + "%" : "-"}</td><th>결석/지각</th><td>${totalAbs()}일 / ${totalLate()}회</td></tr>
     <tr><th>자격증</th><td colspan="3">${st.certs.length ? st.certs.map(esc).join(", ") : "없음"}</td></tr>
     ${st.awards.length ? `<tr><th>수상</th><td colspan="3">${st.awards.map(esc).join(", ")}</td></tr>` : ""}
@@ -800,4 +854,8 @@ $("#dexBtn").onclick = () => { if (busy) return; closeModal(); renderDex(); };
 const run = LS.get("kiugi_run_v2"); if (run && !run.ending) { st = run; st.func = st.func || 0; st.aca = st.aca ?? Math.round(st.k * .6); st.pr = st.pr ?? Math.round(st.k * .6); st.ilk = st.ilk || 0; st.cab = st.cab || 0; }
 renderTitle();
 }
+
+
+
+
 
