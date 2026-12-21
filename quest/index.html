@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>화공과 입학 퀘스트</title>
+<meta name="claude:search" content="고등학교 화학공업과 신입생 오리엔테이션용 4챕터 웹 게임. 실험실 탈출 퍼즐, 실험기구 도감 퀴즈, 원소를 조합해 화합물을 발견하는 연금술 퍼즐, 학과 소개와 보스전 퀴즈로 구성된다. 어두운 실험실 테마의 픽셀풍 교육용 게임이며 교사용 실시간 순위 화면이 함께 있다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.39.3/dist/galmuri.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
+<script src="config.js"></script>
+<link rel="stylesheet" href="css/quest.css">
+<link rel="stylesheet" href="css/remaster.css">
+</head>
+<body>
+<header id="top" class="hidden">
+  <div class="logo" data-go="hub">⚗️ 화공과 <b>입학 퀘스트</b></div>
+  <span class="mode" id="modeTag"></span>
+  <div class="sp"></div>
+  <span class="chip" id="who"></span>
+  <span class="chip rank" id="rankChip">🏆 -위</span>
+  <span class="chip score" id="scoreChip">★ 0</span>
+  <button class="iconbtn" id="sndBtn" title="소리">🔊</button>
+  <button class="iconbtn" data-go="hub">🏠 맵</button>
+</header>
+<main id="app"></main>
+<div id="modal" class="hidden"><div class="mbox" id="mbox"></div></div>
+<div id="toast"></div>
+
+<script src="store.js"></script>
+<script src="js/quest.js"></script>
+
+</body>
+</html>
